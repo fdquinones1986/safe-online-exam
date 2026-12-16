@@ -1,3 +1,4 @@
+import { locale, copy } from "../http/messages.js";
 import { diagnostics } from "../diagnostics/runtime.js";
 import { createHash } from "node:crypto";
 import type { Request } from "express";
@@ -86,16 +87,16 @@ export function allowedDomains(setting: QuizSebSetting | ContentSebSetting): str
 export function renderYouTubeToolPage(playerUrl: string): string {
   const src = escapeHtml(playerUrl);
   return `<!doctype html>
-<html lang="en">
+<html lang="${locale}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>YouTube video</title>
+    <title>${escapeHtml(copy.pages.video)}</title>
     <style>html,body,iframe{width:100%;height:100%;margin:0;border:0;background:#000}iframe{display:block}</style>
   </head>
   <body>
-    <iframe title="YouTube video" src="${src}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <iframe title="${escapeHtml(copy.pages.video)}" src="${src}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
   </body>
 </html>`;
 }

@@ -1,6 +1,7 @@
 import type { ExternalToolConfig } from "../shared/models.js";
 
 export interface BootstrapPayload {
+  locale?: unknown;
   view: string;
   data: Record<string, any>;
 }

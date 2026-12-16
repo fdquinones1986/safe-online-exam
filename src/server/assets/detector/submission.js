@@ -317,9 +317,9 @@
             // A submission may still have reached Canvas, so do not invite a
             // blind retry; let the student return to the quiz and get help.
             showSubmissionOverlay('error', {
-                title: 'We could not confirm your submission',
-                message: 'Safe Exam Browser is still open. Do not submit again — return to your quiz and ask your proctor or instructor for help.',
-                dismissLabel: 'Return to quiz'
+                title: detectorText.weCouldNotConfirmYourSubmission,
+                message: detectorText.safeExamBrowserIsStillOpenDo,
+                dismissLabel: detectorText.returnToQuiz
             });
         }
     }
@@ -349,12 +349,12 @@
     }
 
     const NEW_QUIZ_SUBMISSION_LOADING = {
-        title: 'Submitting your quiz',
-        message: 'Waiting for Canvas to confirm your submission. Safe Exam Browser will close automatically once it finishes.'
+        title: detectorText.submittingYourQuiz,
+        message: detectorText.waitingForCanvasToConfirmYourSubmission
     };
     const CLASSIC_SUBMISSION_LOADING = {
-        title: 'Submitting your quiz',
-        message: 'Please wait while your answers are sent to Canvas. Do not close Safe Exam Browser.'
+        title: detectorText.submittingYourQuiz,
+        message: detectorText.pleaseWaitWhileYourAnswersAreSent
     };
 
     function showNewQuizSubmissionProgress() {
@@ -369,9 +369,9 @@
                 return;
             }
             showSubmissionOverlay('error', {
-                title: 'Submission not confirmed yet',
-                message: 'Safe Exam Browser is still open. Return to your quiz to check for a message from Canvas, then submit again if you need to.',
-                dismissLabel: 'Return to quiz'
+                title: detectorText.submissionNotConfirmedYet,
+                message: detectorText.safeExamBrowserIsStillOpenReturn,
+                dismissLabel: detectorText.returnToQuiz
             });
         }, 10000);
     }
@@ -431,7 +431,7 @@
         const iconColor = isError ? '#b42318' : '#075985';
         const iconBackground = isError ? '#fff1f0' : '#e0f2fe';
         const iconBorder = isError ? '#fecdca' : '#bae6fd';
-        const title = options.title || (isError ? 'Something went wrong' : 'Working');
+        const title = options.title || (isError ? detectorText.somethingWentWrong : detectorText.working);
         const message = options.message || '';
         const iconInner = isError
             ? '<div style="width: 22px; height: 22px; display: grid; place-items: center; border: 2px solid #b42318; border-radius: 999px; font-size: 15px; font-weight: 900; line-height: 1;">!</div>'

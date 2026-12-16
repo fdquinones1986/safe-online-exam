@@ -1,3 +1,4 @@
+import { copy as uiText } from "../../lib/messages.js";
 import { AlertCircle, ArrowLeft, Check, KeyRound } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { safeSameOriginNavigationTarget } from "../../lib/api.js";
@@ -13,10 +14,8 @@ export function AuthorizationPage({ data }: { data: Record<string, any> }) {
   return (
     <MessagePage
       icon={<KeyRound />}
-      title="Connect Canvas"
-      message={
-        data.message || "Authorize Canvas access so this tool can read quizzes and set access codes for this course."
-      }
+      title={uiText.sebAuthorization.connectCanvas}
+      message={data.message || uiText.sebAuthorization.authorizeCanvasAccessSoThisToolCan}
       action={
         <CanvasAuthorizationAction
           authUrl={authUrl}
@@ -52,11 +51,11 @@ export function StudentSessionAuthorizationPage({ data }: { data: Record<string,
   return (
     <MessagePage
       icon={<KeyRound />}
-      title="Connect Canvas"
+      title={uiText.sebAuthorization.connectCanvas}
       message={
         (data.onboarding as OnboardingContext | undefined)?.resumeAssessment
-          ? "Connect Canvas once, then return to the Safe Online Exam quiz you selected."
-          : "Connect Canvas once to open Safe Online Exam quizzes without signing in again."
+          ? uiText.sebAuthorization.connectCanvasOnceThenReturnToThe
+          : uiText.sebAuthorization.connectCanvasOnceToOpenSafeOnline
       }
       action={
         <CanvasAuthorizationAction
@@ -113,7 +112,7 @@ function CanvasAuthorizationAction({
       if (popupRef.current?.closed) {
         popupRef.current = null;
         setConnecting(false);
-        setConnectionError("The Canvas connection window was closed before it finished. Try again when you are ready.");
+        setConnectionError(uiText.sebAuthorization.theCanvasConnectionWindowWasClosedBefore);
       }
     }, 400);
     return () => window.clearInterval(timer);
@@ -134,7 +133,7 @@ function CanvasAuthorizationAction({
   return (
     <div className="canvas-action-stack">
       <button className="button primary" type="button" disabled={connecting} onClick={connect}>
-        <KeyRound size={16} /> {connecting ? "Connecting…" : "Connect Canvas"}
+        <KeyRound size={16} /> {connecting ? uiText.sebAuthorization.connecting : uiText.sebAuthorization.connectCanvas}
       </button>
       {connectionError && (
         <span className="field-error" role="alert">
@@ -198,7 +197,13 @@ export function StudentSessionConnectedPage({ data }: { data: Record<string, any
     });
   }, [returnUrl]);
 
-  return <MessagePage icon={<Check />} title="Canvas Connected" message="Returning to Safe Online Exam." />;
+  return (
+    <MessagePage
+      icon={<Check />}
+      title={uiText.sebAuthorization.canvasConnected}
+      message={uiText.sebAuthorization.returningToSafeOnlineExam}
+    />
+  );
 }
 
 export function CanvasOAuthConnectedPage({ data }: { data: Record<string, any> }) {
@@ -214,18 +219,25 @@ export function CanvasOAuthConnectedPage({ data }: { data: Record<string, any> }
   }, []);
 
   if (!showFallback) {
-    return <MessagePage icon={<Check />} title="Canvas Connected" message="Returning to Safe Online Exam." />;
+    return (
+      <MessagePage
+        icon={<Check />}
+        title={uiText.sebAuthorization.canvasConnected}
+        message={uiText.sebAuthorization.returningToSafeOnlineExam}
+      />
+    );
   }
 
   return (
     <MessagePage
       icon={<Check />}
-      title="Canvas Connected"
-      message="Your Canvas connection is ready. Return to Canvas, then reopen Safe Online Exam from course or account navigation."
+      title={uiText.sebAuthorization.canvasConnected}
+      message={uiText.sebAuthorization.yourCanvasConnectionIsReadyReturnTo}
       action={
         canvasReturnUrl ? (
           <a className="button primary" href={canvasReturnUrl} target="_top" rel="noreferrer">
-            <ArrowLeft size={16} /> Return to Canvas
+            <ArrowLeft size={16} />
+            {uiText.sebAuthorization.returnToCanvas}
           </a>
         ) : undefined
       }
@@ -237,11 +249,12 @@ export function OAuthErrorPage({ data: _data }: { data: Record<string, any> }) {
   return (
     <MessagePage
       icon={<AlertCircle />}
-      title="Canvas connection was not completed"
-      message="Canvas did not authorize this connection. Return to the course tool and select Connect Canvas to try again."
+      title={uiText.sebAuthorization.canvasConnectionWasNotCompleted}
+      message={uiText.sebAuthorization.canvasDidNotAuthorizeThisConnectionReturn}
       action={
         <a className="button primary" href="/lti/launch">
-          <ArrowLeft size={16} /> Return to Canvas tool
+          <ArrowLeft size={16} />
+          {uiText.sebAuthorization.returnToCanvasTool}
         </a>
       }
     />

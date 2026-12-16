@@ -8,7 +8,7 @@ export function readBootstrap(): BootstrapPayload {
   try {
     const value = JSON.parse(element.textContent) as Partial<BootstrapPayload>;
     return typeof value.view === "string" && value.data && typeof value.data === "object"
-      ? { view: value.view, data: value.data }
+      ? { locale: value.locale, view: value.view, data: value.data }
       : { view: "teacher", data: {} };
   } catch {
     return { view: "teacher", data: {} };

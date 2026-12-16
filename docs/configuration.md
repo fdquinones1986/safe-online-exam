@@ -5,6 +5,8 @@ files itself; [`.env.example`](../.env.example) is a local-development
 reference and Compose explicitly loads an environment file. Protect local
 production files with `chmod 600 .env` and keep them outside version control.
 
+Set `APP_LOCALE` at startup to select the language of server pages, React and the Canvas detector. English (`en`) is the only supported language and the fallback for missing or unsupported values. Restart the service after changing this setting. The server passes the resolved locale through the page bootstrap and the existing detector response.
+
 For a new deployment, use the template shipped with that deployment mode:
 
 - source checkout: [`.env.example`](../.env.example);

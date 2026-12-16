@@ -1,3 +1,4 @@
+import { copy as uiText, interpolate } from "../../lib/messages.js";
 import { AlertCircle, Check, Eye, EyeOff, Save, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
@@ -106,21 +107,23 @@ export function SettingsDialog({
       : null;
     if (startPasswordError || exitPasswordError) {
       setShowPasswordValidationErrors(true);
-      setError("Review the highlighted quiz password requirements before saving.");
+      setError(uiText.instructorSettingsDialog.reviewTheHighlightedQuizPasswordRequirementsBefore);
       setSaving(false);
       return;
     }
     const urlError = urlRulesValidationMessage(urlRules);
     if (urlError) {
       setShowUrlValidationErrors(true);
-      setError(`Review the website access settings before saving. ${urlError}`);
+      setError(
+        interpolate(uiText.instructorSettingsDialog.reviewTheWebsiteAccessSettingsBeforeSaving, { urlError: urlError })
+      );
       setSaving(false);
       return;
     }
     const toolError = externalToolsValidationMessage(quizOnlyTools);
     if (toolError) {
       setShowToolValidationErrors(true);
-      setError(`Fix this tool before saving: ${toolError}`);
+      setError(interpolate(uiText.instructorSettingsDialog.fixThisToolBeforeSavingToolError, { toolError: toolError }));
       setSaving(false);
       return;
     }
@@ -147,12 +150,12 @@ export function SettingsDialog({
       });
       if (redirectForAuth(saved)) return;
       if (!saved.success && !saved.setting) {
-        setError(apiMessage(saved, "Safe Online Exam settings could not be saved."));
+        setError(apiMessage(saved, uiText.instructorSettingsDialog.safeOnlineExamSettingsCouldNotBe));
         return;
       }
       onSaved(saved);
     } catch (saveError) {
-      setError(errorMessage(saveError, "Safe Online Exam settings could not be saved."));
+      setError(errorMessage(saveError, uiText.instructorSettingsDialog.safeOnlineExamSettingsCouldNotBe));
     } finally {
       setSaving(false);
     }
@@ -168,7 +171,7 @@ export function SettingsDialog({
       );
       if (redirectForAuth(saved)) return;
       if (!saved.success && !saved.setting) {
-        setError(apiMessage(saved, "Could not reset quiz defaults."));
+        setError(apiMessage(saved, uiText.instructorSettingsDialog.couldNotResetQuizDefaults));
         return;
       }
       setUsesDefaults(true);
@@ -181,7 +184,7 @@ export function SettingsDialog({
       setStartPassword("");
       onReset(saved);
     } catch (resetError) {
-      setError(errorMessage(resetError, "Could not reset quiz defaults."));
+      setError(errorMessage(resetError, uiText.instructorSettingsDialog.couldNotResetQuizDefaults));
     } finally {
       setSaving(false);
     }
@@ -192,10 +195,10 @@ export function SettingsDialog({
       <section className="dialog large" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <header className="dialog-header">
           <div>
-            <span className="section-kicker">Quiz settings</span>
+            <span className="section-kicker">{uiText.instructorSettingsDialog.quizSettings}</span>
             <h2 id="settings-title">{item.title}</h2>
           </div>
-          <button className="icon-button" onClick={onClose} title="Close settings">
+          <button className="icon-button" onClick={onClose} title={uiText.instructorSettingsDialog.closeSettings}>
             <X size={17} />
           </button>
         </header>
@@ -241,14 +244,15 @@ export function SettingsDialog({
         )}
         <footer className="dialog-actions">
           <button className="button secondary" onClick={resetDefaults} disabled={saving}>
-            Reset to defaults
+            {uiText.instructorSettingsDialog.resetToDefaults}
           </button>
           <div className="dialog-action-group">
             <button className="button secondary" onClick={onClose}>
-              Cancel
+              {uiText.instructorSettingsDialog.cancel}
             </button>
             <button className="button primary" onClick={save} disabled={saving}>
-              <Save size={16} /> Save settings
+              <Save size={16} />
+              {uiText.instructorSettingsDialog.saveSettings}
             </button>
           </div>
         </footer>
@@ -278,7 +282,7 @@ export function SavedPasswordReveal({ endpoint, authToken }: { endpoint: string;
       const body = await requestJson(endpoint, { method: "POST", headers: actionHeaders(authToken) });
       setPasswords(body.passwords || null);
     } catch (revealError) {
-      setError(errorMessage(revealError, "Saved passwords could not be revealed."));
+      setError(errorMessage(revealError, uiText.instructorSettingsDialog.savedPasswordsCouldNotBeRevealed));
     } finally {
       setBusy(false);
     }
@@ -287,18 +291,24 @@ export function SavedPasswordReveal({ endpoint, authToken }: { endpoint: string;
   return (
     <section className="saved-password-reveal" aria-live="polite">
       <div>
-        <strong>Saved passwords</strong>
-        <small>Instructor-only. Revealed values hide automatically after 30 seconds.</small>
+        <strong>{uiText.instructorSettingsDialog.savedPasswords}</strong>
+        <small>{uiText.instructorSettingsDialog.instructorOnlyRevealedValuesHideAutomaticallyAfter}</small>
       </div>
       {!passwords ? (
         <button className="button secondary" type="button" onClick={reveal} disabled={busy}>
-          <Eye size={16} /> {busy ? "Revealing…" : "Reveal saved passwords"}
+          <Eye size={16} />{" "}
+          {busy ? uiText.instructorSettingsDialog.revealing : uiText.instructorSettingsDialog.revealSavedPasswords}
         </button>
       ) : (
         <div className="saved-password-values">
-          <PasswordRevealValue label="Start" password={passwords.start} />
-          <PasswordRevealValue label="Exit" password={passwords.exit} />
-          <button className="icon-button" type="button" onClick={() => setPasswords(null)} title="Hide passwords">
+          <PasswordRevealValue label={uiText.instructorSettingsDialog.start} password={passwords.start} />
+          <PasswordRevealValue label={uiText.instructorSettingsDialog.exit} password={passwords.exit} />
+          <button
+            className="icon-button"
+            type="button"
+            onClick={() => setPasswords(null)}
+            title={uiText.instructorSettingsDialog.hidePasswords}
+          >
             <EyeOff size={16} />
           </button>
         </div>
@@ -319,12 +329,17 @@ function PasswordRevealValue({ label, password }: { label: string; password: Rev
       : password.source === "course"
         ? "course default"
         : password.source === "managed"
-          ? "managed by server"
+          ? uiText.instructorSettingsDialog.managedByServer
           : "not set";
   return (
     <span className="saved-password-value">
       <strong>{label}</strong>
-      <span>{password.value || (password.source === "managed" ? "Hidden managed default" : "Not set")}</span>
+      <span>
+        {password.value ||
+          (password.source === "managed"
+            ? uiText.instructorSettingsDialog.hiddenManagedDefault
+            : uiText.instructorSettingsDialog.notSet)}
+      </span>
       <small>{source}</small>
     </span>
   );
@@ -349,24 +364,38 @@ export function PasswordRequirements({
   const hasTypedOtherPassword = !!normalizeSebPassword(otherPassword);
   const requirements = [
     {
-      label: `${SEB_PASSWORD_MIN_LENGTH}–${SEB_PASSWORD_MAX_LENGTH} characters after surrounding spaces are removed`,
+      label: interpolate(uiText.instructorSettingsDialog.sebPASSWORDMINLENGTHSEBPASSWORDMAX, {
+        SEB_PASSWORD_MIN_LENGTH: SEB_PASSWORD_MIN_LENGTH,
+        SEB_PASSWORD_MAX_LENGTH: SEB_PASSWORD_MAX_LENGTH
+      }),
       met: state.hasAllowedLength
     },
-    { label: "At least 5 different letters or numbers", met: state.hasEnoughDistinctCharacters },
-    { label: "No common words, sequences, or repeated patterns", met: state.avoidsPredictablePatterns },
-    { label: "No control or invisible formatting characters", met: state.hasNoControlCharacters },
+    {
+      label: uiText.instructorSettingsDialog.atLeast5DifferentLettersOrNumbers,
+      met: state.hasEnoughDistinctCharacters
+    },
+    {
+      label: uiText.instructorSettingsDialog.noCommonWordsSequencesOrRepeatedPatterns,
+      met: state.avoidsPredictablePatterns
+    },
+    {
+      label: uiText.instructorSettingsDialog.noControlOrInvisibleFormattingCharacters,
+      met: state.hasNoControlCharacters
+    },
     {
       label:
         hasSavedOtherPassword && !hasTypedOtherPassword
-          ? `Different from the saved ${otherLabel} password (checked when you save)`
-          : `Different from the ${otherLabel} password`,
+          ? interpolate(uiText.instructorSettingsDialog.differentFromTheSavedOtherLabelPasswordChecked, {
+              otherLabel: otherLabel
+            })
+          : interpolate(uiText.instructorSettingsDialog.differentFromTheOtherLabelPassword, { otherLabel: otherLabel }),
       met: state.differsFromOtherPassword && (!hasSavedOtherPassword || hasTypedOtherPassword),
       pending: hasSavedOtherPassword && !hasTypedOtherPassword
     }
   ];
   return (
     <div className="password-requirements" id={id} aria-live="polite">
-      <strong>Password requirements</strong>
+      <strong>{uiText.instructorSettingsDialog.passwordRequirements}</strong>
       <ul>
         {requirements.map((requirement) => (
           <li className={clsx(requirement.met && "met", requirement.pending && "pending")} key={requirement.label}>
@@ -394,14 +423,16 @@ export function passwordValidationMessage(
   }
   if (!normalized) {
     return options.required
-      ? `Enter a ${purpose === "exit" ? "course exit" : "start"} password before continuing.`
+      ? purpose === "exit"
+        ? uiText.instructorSettingsDialog.passwordRequiredExit
+        : uiText.instructorSettingsDialog.passwordRequiredStart
       : null;
   }
   if (violation) {
     return sebPasswordPolicyMessage(purpose, violation);
   }
   if (!evaluateSebPasswordRequirements(normalized, options.otherPassword).differsFromOtherPassword) {
-    return "Start and exit passwords must be different. Use the exit password only when a student needs permission to leave Safe Exam Browser.";
+    return uiText.instructorSettingsDialog.startAndExitPasswordsMustBeDifferent;
   }
   return null;
 }

@@ -1,3 +1,4 @@
+import { locale } from "../http/messages.js";
 import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { Controller, Get, Header, Req, Res } from "@nestjs/common";
@@ -109,7 +110,7 @@ export class StaticJsController {
       return render();
     }
 
-    const cacheKey = `${baseUrl}\n${ltiClientId}\n${String(ltiDeploymentIdCheckingEnabled)}\n${JSON.stringify(ltiDeploymentIds)}\n${String(debugEnabled)}\n${String(diagnosticsEnabled)}`;
+    const cacheKey = `${locale}\n${baseUrl}\n${ltiClientId}\n${String(ltiDeploymentIdCheckingEnabled)}\n${JSON.stringify(ltiDeploymentIds)}\n${String(debugEnabled)}\n${String(diagnosticsEnabled)}`;
     const cached = this.productionDetectorResponses.get(cacheKey);
     if (cached) {
       return cached;
@@ -136,6 +137,8 @@ function configureDetectorSource(
   diagnosticsEnabled: boolean
 ): string {
   return source
+    .replaceAll('"__APP_LOCALE__"', JSON.stringify(locale))
+    .replaceAll("'__APP_LOCALE__'", JSON.stringify(locale))
     .replaceAll('"__SEB_BASE_URL__"', JSON.stringify(baseUrl))
     .replaceAll("'__SEB_BASE_URL__'", JSON.stringify(baseUrl))
     .replaceAll('"__LTI_CLIENT_ID__"', JSON.stringify(ltiClientId))

@@ -1,3 +1,4 @@
+import { copy as uiText, interpolate } from "../../lib/messages.js";
 import { AlertCircle, Calculator, Save, Shield, SlidersHorizontal, X } from "lucide-react";
 import type { SetStateAction } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -76,7 +77,7 @@ export function DefaultsDialog({
     if (passwordError) {
       setSection("password");
       setShowPasswordValidationErrors(true);
-      setError("Review the highlighted password requirements before saving.");
+      setError(uiText.instructorDefaults.reviewTheHighlightedPasswordRequirementsBeforeSaving);
       setSaving(false);
       return;
     }
@@ -84,7 +85,9 @@ export function DefaultsDialog({
     if (urlError) {
       setSection("urls");
       setShowUrlValidationErrors(true);
-      setError(`Review the website access settings before saving. ${urlError}`);
+      setError(
+        interpolate(uiText.instructorDefaults.reviewTheWebsiteAccessSettingsBeforeSaving, { urlError: urlError })
+      );
       setSaving(false);
       return;
     }
@@ -92,14 +95,14 @@ export function DefaultsDialog({
     if (toolError) {
       setSection("tools");
       setShowToolValidationErrors(true);
-      setError(`Fix this tool before saving: ${toolError}`);
+      setError(interpolate(uiText.instructorDefaults.fixThisToolBeforeSavingToolError, { toolError: toolError }));
       setSaving(false);
       return;
     }
     try {
       await onSave(draft);
     } catch (saveError) {
-      setError(errorMessage(saveError, "Course defaults could not be saved."));
+      setError(errorMessage(saveError, uiText.instructorDefaults.courseDefaultsCouldNotBeSaved));
     } finally {
       setSaving(false);
     }
@@ -110,16 +113,16 @@ export function DefaultsDialog({
       <section className="dialog large" role="dialog" aria-modal="true" aria-labelledby="defaults-title">
         <header className="dialog-header">
           <div>
-            <span className="section-kicker">Course settings</span>
-            <h2 id="defaults-title">Safe Online Exam course policy</h2>
+            <span className="section-kicker">{uiText.instructorDefaults.courseSettings}</span>
+            <h2 id="defaults-title">{uiText.instructorDefaults.safeOnlineExamCoursePolicy}</h2>
           </div>
           <button
             ref={closeButtonRef}
             className="icon-button"
             type="button"
             onClick={onClose}
-            title="Close defaults"
-            aria-label="Close course settings"
+            title={uiText.instructorDefaults.closeDefaults}
+            aria-label={uiText.instructorDefaults.closeCourseSettings}
           >
             <X size={17} />
           </button>
@@ -129,7 +132,7 @@ export function DefaultsDialog({
           authToken={authToken}
         />
         <div className="settings-layout">
-          <nav className="settings-navigation" aria-label="Course settings sections">
+          <nav className="settings-navigation" aria-label={uiText.instructorDefaults.courseSettingsSections}>
             <button
               className={clsx("settings-navigation-item", section === "password" && "active")}
               type="button"
@@ -138,8 +141,8 @@ export function DefaultsDialog({
             >
               <Shield size={17} />
               <span>
-                <strong>Security</strong>
-                <small>Passwords and exits</small>
+                <strong>{uiText.instructorDefaults.security}</strong>
+                <small>{uiText.instructorDefaults.passwordsAndExits}</small>
               </span>
             </button>
             <button
@@ -150,8 +153,8 @@ export function DefaultsDialog({
             >
               <SlidersHorizontal size={17} />
               <span>
-                <strong>Advanced</strong>
-                <small>Website access rules</small>
+                <strong>{uiText.instructorDefaults.advanced}</strong>
+                <small>{uiText.instructorDefaults.websiteAccessRules}</small>
               </span>
             </button>
             <button
@@ -162,8 +165,8 @@ export function DefaultsDialog({
             >
               <Calculator size={17} />
               <span>
-                <strong>Exam tools</strong>
-                <small>Approved student tools</small>
+                <strong>{uiText.instructorDefaults.examTools}</strong>
+                <small>{uiText.instructorDefaults.approvedStudentTools}</small>
               </span>
             </button>
           </nav>
@@ -187,10 +190,11 @@ export function DefaultsDialog({
         )}
         <footer className="dialog-actions">
           <button className="button secondary" onClick={onClose}>
-            Cancel
+            {uiText.instructorDefaults.cancel}
           </button>
           <button className="button primary" onClick={save} disabled={saving}>
-            <Save size={16} /> Save defaults
+            <Save size={16} />
+            {uiText.instructorDefaults.saveDefaults}
           </button>
         </footer>
       </section>
@@ -257,7 +261,7 @@ export function DefaultsEditor({
     <div className="settings-stack">
       {showPassword && (
         <section className="settings-section">
-          <SectionHeading title="Start password" />
+          <SectionHeading title={uiText.instructorDefaults.startPassword} />
           <label className="toggle-row compact">
             <input
               type="checkbox"
@@ -265,8 +269,8 @@ export function DefaultsEditor({
               onChange={(event) => updateStartPasswordEnabled(event.target.checked)}
             />
             <span>
-              <strong>Require a start password</strong>
-              <small>Add a second check before an assessment opens in Safe Online Exam.</small>
+              <strong>{uiText.instructorDefaults.requireAStartPassword}</strong>
+              <small>{uiText.instructorDefaults.addASecondCheckBeforeAnAssessment}</small>
             </span>
           </label>
           <div className="password-input-group">
@@ -279,7 +283,9 @@ export function DefaultsEditor({
               aria-describedby={draft.startPassword ? "course-start-password-requirements" : undefined}
               onChange={(event) => setDraft((current) => ({ ...current, startPassword: event.target.value }))}
               placeholder={
-                startPasswordEnabled ? "Enter a replacement password, or leave blank to keep it" : "Disabled"
+                startPasswordEnabled
+                  ? uiText.instructorDefaults.enterAReplacementPasswordOrLeaveBlank
+                  : uiText.instructorDefaults.disabled
               }
               autoComplete="new-password"
               minLength={SEB_PASSWORD_MIN_LENGTH}
@@ -301,10 +307,12 @@ export function DefaultsEditor({
             )}
           </div>
 
-          <SectionHeading title="Exit password" />
+          <SectionHeading title={uiText.instructorDefaults.exitPassword} />
           <p className="field-help">
-            This course password is required before you can enable Safe Online Exam.{" "}
-            {requireExitPassword ? "Enter one to continue." : "Leave this blank to keep the current protection."}
+            {uiText.instructorDefaults.thisCoursePasswordIsRequiredBeforeYou}{" "}
+            {requireExitPassword
+              ? uiText.instructorDefaults.enterOneToContinue
+              : uiText.instructorDefaults.leaveThisBlankToKeepTheCurrent}
           </p>
           <div className="password-input-group">
             <input
@@ -314,7 +322,11 @@ export function DefaultsEditor({
               aria-invalid={showPasswordValidationErrors && !!exitPasswordError}
               aria-describedby={draft.quitPassword ? "course-exit-password-requirements" : undefined}
               onChange={(event) => setDraft((current) => ({ ...current, quitPassword: event.target.value }))}
-              placeholder={requireExitPassword ? "Enter an exit password" : "Enter a replacement password"}
+              placeholder={
+                requireExitPassword
+                  ? uiText.instructorDefaults.enterAnExitPassword
+                  : uiText.instructorDefaults.enterAReplacementPassword
+              }
               autoComplete="new-password"
               minLength={SEB_PASSWORD_MIN_LENGTH}
               maxLength={SEB_PASSWORD_MAX_LENGTH}
@@ -338,8 +350,8 @@ export function DefaultsEditor({
       {showUrls && (
         <section className="settings-section">
           <SectionHeading
-            title="Advanced website access"
-            actionLabel="Add URL"
+            title={uiText.instructorDefaults.advancedWebsiteAccess}
+            actionLabel={uiText.instructorDefaults.addURL}
             onAction={() => setDraft((current) => ({ ...current, urlRules: [...current.urlRules, newUrlRule()] }))}
           />
           <UrlRuleEditor
@@ -347,14 +359,12 @@ export function DefaultsEditor({
             onChange={(urlRules) => setDraft((current) => ({ ...current, urlRules }))}
             showValidationErrors={showUrlValidationErrors}
           />
-          <p className="field-help">
-            Use exam tools for student resources whenever possible. Add URLs only when needed.
-          </p>
+          <p className="field-help">{uiText.instructorDefaults.useExamToolsForStudentResourcesWhenever}</p>
         </section>
       )}
       {showTools && (
         <section className="settings-section">
-          <SectionHeading title="Exam tools" />
+          <SectionHeading title={uiText.instructorDefaults.examTools} />
           <ToolEditor
             tools={draft.externalTools}
             onChange={(externalTools) => setDraft((current) => ({ ...current, externalTools }))}

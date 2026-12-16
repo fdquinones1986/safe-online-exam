@@ -616,7 +616,7 @@
         ) {
             return;
         }
-        const launchUnavailableMessage = 'Safe Online Exam could not locate its Canvas course installation. Reload this page, or ask your instructor or Canvas administrator for help.';
+        const launchUnavailableMessage = detectorText.safeOnlineExamCouldNotLocateIts;
 
         const message = document.createElement('div');
         message.id = SEB_LAUNCH_PROMPT_ID;
@@ -647,26 +647,26 @@
                     <img src="${escapeHtml(SAFE_ONLINE_EXAM_ICON_URL)}" alt="" width="40" height="40" loading="lazy" decoding="async" style="display: block; width: 40px; height: 40px; object-fit: contain;" />
                 </div>
                 <p style="margin: 0 0 6px; color: #0b63ce; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0;">
-                    Safe Online Exam
+                    ${escapeHtml(detectorText.brand)}
                 </p>
                 <h2 id="seb-launch-dialog-title" style="color: #182230; margin: 0 0 12px; font-size: 24px; line-height: 1.15; font-weight: 800;">
-                    ${secureLaunchUrl ? 'Open Safe Exam Browser' : 'Safe Online Exam needs attention'}
+                    ${escapeHtml(secureLaunchUrl ? detectorText.openSafeExamBrowser : detectorText.safeOnlineExamNeedsAttention)}
                 </h2>
                 <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #667085;">
                     ${secureLaunchUrl && isNewQuiz
-                        ? 'Open this assessment in Safe Exam Browser, or stay here to review previous attempts.'
+                        ? escapeHtml(detectorText.openOrReview)
                         : secureLaunchUrl
-                            ? 'Open this assessment in Safe Exam Browser.'
+                            ? escapeHtml(detectorText.openAssessment)
                             : escapeHtml(launchUnavailableMessage)}
                 </p>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 32px 18px; background: #f8fafc; border-top: 1px solid #dbe2ea; flex-wrap: wrap;">
                         ${isNewQuiz
-                            ? '<button id="seb-launch-view-page-button" type="button" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid #cfd7e3; border-radius: 8px; background: #ffffff; color: #344054; font-weight: 800; cursor: pointer;">View quiz page</button>'
+                            ? `<button id="seb-launch-view-page-button" type="button" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid #cfd7e3; border-radius: 8px; background: #ffffff; color: #344054; font-weight: 800; cursor: pointer;">${escapeHtml(detectorText.viewQuizPage)}</button>`
                             : '<button id="seb-launch-back-button" type="button" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid #cfd7e3; border-radius: 8px; background: #ffffff; color: #344054; font-weight: 800; cursor: pointer;">Back</button>'}
                         ${secureLaunchUrl
-                            ? `<a id="seb-launch-open-link" href="${escapeHtml(secureLaunchUrl)}" rel="noopener noreferrer" referrerpolicy="no-referrer" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border-radius: 8px; background: #0b63ce; color: #ffffff; text-decoration: none; font-weight: 800;">Open Safe Exam Browser</a>`
-                            : '<button id="seb-launch-retry-button" type="button" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border: 0; border-radius: 8px; background: #0b63ce; color: #ffffff; font-weight: 800; cursor: pointer;">Reload page</button>'}
+                            ? `<a id="seb-launch-open-link" href="${escapeHtml(secureLaunchUrl)}" rel="noopener noreferrer" referrerpolicy="no-referrer" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border-radius: 8px; background: #0b63ce; color: #ffffff; text-decoration: none; font-weight: 800;">${escapeHtml(detectorText.openSafeExamBrowser)}</a>`
+                            : `<button id="seb-launch-retry-button" type="button" style="min-height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border: 0; border-radius: 8px; background: #0b63ce; color: #ffffff; font-weight: 800; cursor: pointer;">${escapeHtml(detectorText.reloadPage)}</button>`}
                 </div>
             </div>
         `;

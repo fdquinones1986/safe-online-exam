@@ -1,3 +1,4 @@
+import { copy as uiText } from "../lib/messages.js";
 import { AlertCircle, BookOpen, Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
 import clsx from "clsx";
@@ -67,7 +68,12 @@ export function RecoveryNotice({ recovery, onDismiss }: { recovery: OnboardingRe
           {recovery.actionLabel}
         </a>
       )}
-      <button className="icon-button tiny" type="button" onClick={onDismiss} title="Dismiss guidance">
+      <button
+        className="icon-button tiny"
+        type="button"
+        onClick={onDismiss}
+        title={uiText.componentsFeedback.dismissGuidance}
+      >
         <X size={14} />
       </button>
     </div>
@@ -81,7 +87,7 @@ export function ToastRegion({ toasts, onDismiss }: { toasts: Toast[]; onDismiss:
         <div className={clsx("toast", toast.tone)} key={toast.id}>
           <AlertCircle size={17} />
           <span>{toast.message}</span>
-          <button onClick={() => onDismiss(toast.id)} title="Dismiss notification">
+          <button onClick={() => onDismiss(toast.id)} title={uiText.componentsFeedback.dismissNotification}>
             <X size={14} />
           </button>
         </div>

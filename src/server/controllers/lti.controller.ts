@@ -1,3 +1,5 @@
+import { escapeHtml } from "../http/app-shell.js";
+import { copy as uiText } from "../http/messages.js";
 import { diagnostics } from "../diagnostics/runtime.js";
 import { randomUUID } from "node:crypto";
 import { Body, Controller, Get, HttpCode, Logger, Post, Query, Req, Res } from "@nestjs/common";
@@ -111,8 +113,8 @@ export class LtiController {
         .status(400)
         .send(
           renderFallbackHtml(
-            "LTI Launch Error",
-            "<h1>LTI Launch Error</h1><p>Canvas could not complete this launch. Return to the course and open Safe Online Exam again. If the problem continues, ask a Canvas administrator to verify the app installation.</p>"
+            uiText.pages.ltiLaunchError,
+            `<h1>${escapeHtml(uiText.pages.ltiLaunchError)}</h1><p>${escapeHtml(uiText.pages.canvasCouldNotCompleteThisLaunchReturn)}</p>`
           )
         );
       return;
@@ -122,8 +124,8 @@ export class LtiController {
         .status(400)
         .send(
           renderFallbackHtml(
-            "LTI Launch Error",
-            "<h1>LTI Launch Error</h1><p>Canvas did not provide an LTI id_token.</p>"
+            uiText.pages.ltiLaunchError,
+            `<h1>${escapeHtml(uiText.pages.ltiLaunchError)}</h1><p>${escapeHtml(uiText.pages.canvasDidNotProvideAnLTIId)}</p>`
           )
         );
       return;
@@ -131,14 +133,19 @@ export class LtiController {
     if (!hasBoundedLtiValidationEnvelope(body.state, body.id_token)) {
       response
         .status(400)
-        .send(renderFallbackHtml("Invalid LTI Launch", "<h1>Invalid LTI Launch</h1><p>Invalid launch envelope.</p>"));
+        .send(
+          renderFallbackHtml(
+            uiText.pages.invalidLTILaunch,
+            `<h1>${escapeHtml(uiText.pages.invalidLTILaunch)}</h1><p>${escapeHtml(uiText.pages.invalidLaunchEnvelope)}</p>`
+          )
+        );
       return;
     }
     if (
       !consumePublicBudget(request, "lti-token-validation", 1_200) ||
       !(await this.distributedAdmission.consumeLtiValidationIp(request))
     ) {
-      response.status(429).setHeader("retry-after", "60").send("Too many LTI launch attempts");
+      response.status(429).setHeader("retry-after", "60").send(uiText.pages.tooManyLTILaunchAttempts);
       return;
     }
     let verificationStage = "state";
@@ -153,7 +160,7 @@ export class LtiController {
       }
       verificationStage = "state-admission";
       if (!(await this.distributedAdmission.consumeLtiStateValidationAttempt(body.state))) {
-        response.status(429).setHeader("retry-after", "60").send("Too many LTI launch attempts");
+        response.status(429).setHeader("retry-after", "60").send(uiText.pages.tooManyLTILaunchAttempts);
         return;
       }
       verificationStage = "token";
@@ -207,8 +214,8 @@ export class LtiController {
           .status(410)
           .send(
             renderFallbackHtml(
-              "Deep Linking Removed",
-              "<h1>Deep Linking Removed</h1><p>Use the Safe Online Exam course navigation app to manage secure assessment requirements.</p>"
+              uiText.pages.deepLinkingRemoved,
+              `<h1>${escapeHtml(uiText.pages.deepLinkingRemoved)}</h1><p>${escapeHtml(uiText.pages.useTheSafeOnlineExamCourseNavigation)}</p>`
             )
           );
         return;
@@ -254,8 +261,8 @@ export class LtiController {
 
       response.send(
         renderFallbackHtml(
-          "LTI Launch",
-          "<h1>Launch received</h1><p>Your Canvas role is not authorized for this tool.</p>"
+          uiText.pages.ltiLaunch,
+          `<h1>${escapeHtml(uiText.pages.launchReceived)}</h1><p>${escapeHtml(uiText.pages.yourCanvasRoleIsNotAuthorizedFor)}</p>`
         )
       );
     } catch (error) {
@@ -264,8 +271,8 @@ export class LtiController {
           .status(400)
           .send(
             renderFallbackHtml(
-              "Canvas Configuration Error",
-              "<h1>Canvas Configuration Error</h1><p>Canvas did not provide the required signed user identity. Ask a Canvas administrator to refresh this tool's LTI Developer Key configuration, then reopen the tool from Canvas.</p>"
+              uiText.pages.canvasConfigurationError,
+              `<h1>${escapeHtml(uiText.pages.canvasConfigurationError)}</h1><p>${escapeHtml(uiText.pages.canvasDidNotProvideTheRequiredSigned)}</p>`
             )
           );
         return;
@@ -293,7 +300,10 @@ export class LtiController {
       response
         .status(403)
         .send(
-          renderFallbackHtml("Forbidden", "<h1>Forbidden</h1><p>Reopen this tool from Canvas course navigation.</p>")
+          renderFallbackHtml(
+            uiText.pages.forbidden,
+            `<h1>${escapeHtml(uiText.pages.forbidden)}</h1><p>${escapeHtml(uiText.pages.reopenThisToolFromCanvasCourseNavigation)}</p>`
+          )
         );
       return;
     }
@@ -305,7 +315,10 @@ export class LtiController {
       response
         .status(403)
         .send(
-          renderFallbackHtml("Forbidden", "<h1>Forbidden</h1><p>The launch identity does not match this session.</p>")
+          renderFallbackHtml(
+            uiText.pages.forbidden,
+            `<h1>${escapeHtml(uiText.pages.forbidden)}</h1><p>${escapeHtml(uiText.pages.theLaunchIdentityDoesNotMatchThis)}</p>`
+          )
         );
       return;
     }
@@ -333,8 +346,8 @@ export class LtiController {
     }
     response.send(
       renderFallbackHtml(
-        "LTI Launch",
-        "<h1>Launch received</h1><p>Your Canvas role is not authorized for this tool.</p>"
+        uiText.pages.ltiLaunch,
+        `<h1>${escapeHtml(uiText.pages.launchReceived)}</h1><p>${escapeHtml(uiText.pages.yourCanvasRoleIsNotAuthorizedFor)}</p>`
       )
     );
   }
@@ -364,7 +377,7 @@ export class LtiController {
       canvas_user_is_root_account_admin: "$Canvas.user.isRootAccountAdmin"
     };
     return {
-      title: "Safe Online Exam",
+      title: uiText.pages.safeOnlineExam,
       description: "Require Safe Online Exam with Safe Exam Browser for Canvas Classic Quizzes and New Quizzes.",
       oidc_initiation_url: `${toolUrl}/lti/login`,
       target_link_uri: `${toolUrl}/lti/launch`,
@@ -412,17 +425,16 @@ export class LtiController {
   private async renderAdminView(request: Request, principal: VerifiedAccountAdminPrincipal): Promise<string> {
     if (!(await this.canvasApi.hasAccessToken(principal.canvasUserId, "account_admin"))) {
       return renderAppShell({
-        title: "Canvas Administrator Authorization Required",
+        title: uiText.pages.canvasAdministratorAuthorizationRequired,
         view: "api-authorization",
         initialData: {
-          message:
-            "Authorize Canvas access so the school dashboard can discover courses and perform approved recovery actions.",
+          message: uiText.pages.authorizeSchool,
           authUrl: "/api/admin/oauth2authorize"
         }
       });
     }
     return renderAppShell({
-      title: "Safe Online Exam Administration",
+      title: uiText.pages.safeOnlineExamAdministration,
       view: "admin",
       initialData: {
         userId: principal.canvasUserId,
@@ -446,8 +458,8 @@ export class LtiController {
         .status(400)
         .send(
           renderFallbackHtml(
-            "LTI Login Error",
-            "<h1>LTI Login Error</h1><p>Canvas did not provide the required OIDC login parameters.</p>"
+            uiText.pages.ltiLoginError,
+            `<h1>${escapeHtml(uiText.pages.ltiLoginError)}</h1><p>${escapeHtml(uiText.pages.canvasDidNotProvideTheRequiredOIDC)}</p>`
           )
         );
       return;
@@ -456,7 +468,7 @@ export class LtiController {
       !consumePublicBudget(request, "lti-login", 1_200) ||
       !(await this.distributedAdmission.consumeLtiLoginIp(request))
     ) {
-      response.status(429).setHeader("retry-after", "60").send("Too many LTI login requests");
+      response.status(429).setHeader("retry-after", "60").send(uiText.pages.tooManyLTILoginRequests);
       return;
     }
     const configuredClientId = this.config.value.lti.clientId;
@@ -467,7 +479,12 @@ export class LtiController {
     ) {
       response
         .status(400)
-        .send(renderFallbackHtml("LTI Login Error", "<h1>LTI Login Error</h1><p>Invalid LTI platform or target.</p>"));
+        .send(
+          renderFallbackHtml(
+            uiText.pages.ltiLoginError,
+            `<h1>${escapeHtml(uiText.pages.ltiLoginError)}</h1><p>${escapeHtml(uiText.pages.invalidLTIPlatformOrTarget)}</p>`
+          )
+        );
       return;
     }
     if (
@@ -521,8 +538,8 @@ export class LtiController {
   ): Promise<string> {
     if (!courseId || !userId) {
       return renderFallbackHtml(
-        "Canvas Authorization Required",
-        "<h1>Canvas Authorization Required</h1><p>Launch this tool from a Canvas course.</p>"
+        uiText.pages.canvasAuthorizationRequired,
+        `<h1>${escapeHtml(uiText.pages.canvasAuthorizationRequired)}</h1><p>${escapeHtml(uiText.pages.launchThisToolFromACanvasCourse)}</p>`
       );
     }
     const hasApiAuthorization = await this.canvasApi.hasAccessToken(userId);
@@ -561,7 +578,7 @@ export class LtiController {
       // the complete catalog is persisted without mutating ordinary reads.
       const courseDefaults = await this.courseSettings.ensureDefaults(courseId);
       return renderAppShell({
-        title: "Safe Online Exam",
+        title: uiText.pages.safeOnlineExam,
         view: "teacher",
         initialData: {
           courseId,
@@ -595,7 +612,7 @@ export class LtiController {
           request,
           courseId,
           userId,
-          "Canvas rejected the saved authorization. Reauthorize Canvas access to continue.",
+          uiText.pages.canvasRejectedTheSavedAuthorizationReauthorizeCanvasAccessTo,
           true
         );
       }
@@ -611,8 +628,8 @@ export class LtiController {
         error instanceof CourseResetInProgressError
       ) {
         return renderFallbackHtml(
-          "Course Update in Progress",
-          '<h1>Course Update in Progress</h1><p>Safe Online Exam is finishing another update for this course. Your verified Canvas session is still active.</p><p><a href="/lti/launch">Try again</a></p>'
+          uiText.pages.courseUpdateInProgress,
+          `<h1>${escapeHtml(uiText.pages.courseUpdateInProgress)}</h1><p>${escapeHtml(uiText.pages.safeOnlineExamIsFinishingAnotherUpdate)}</p><p><a href="/lti/launch">${escapeHtml(uiText.pages.tryAgain)}</a></p>`
         );
       }
       throw error;
@@ -623,12 +640,12 @@ export class LtiController {
     request: Request,
     courseId: string,
     userId: string,
-    message = "Authorize Canvas access so this tool can read quizzes and set access codes.",
+    message = uiText.pages.authorizeCourse,
     reauthorize = false
   ): string {
     const endpoint = reauthorize ? "/api/oauth2reauthorize" : "/api/oauth2authorize";
     return renderAppShell({
-      title: "Canvas Authorization Required",
+      title: uiText.pages.canvasAuthorizationRequired,
       view: "api-authorization",
       initialData: {
         courseId,
@@ -644,8 +661,8 @@ export class LtiController {
     const principal = verifiedLtiPrincipal(request);
     if (!principal || principal.courseId !== courseId) {
       return renderFallbackHtml(
-        "Canvas Launch Required",
-        "<h1>Canvas Launch Required</h1><p>Please reopen this assessment from Canvas.</p>"
+        uiText.pages.canvasLaunchRequired,
+        `<h1>${escapeHtml(uiText.pages.canvasLaunchRequired)}</h1><p>${escapeHtml(uiText.pages.pleaseReopenThisAssessmentFromCanvas)}</p>`
       );
     }
     const assessmentTargetId =
@@ -664,7 +681,7 @@ export class LtiController {
     const configGrantToken = this.configGrantActionToken(request, principal);
     if (target?.setting?.sebRequired && !this.sebDetector.isRequestFromSeb(request, target.setting)) {
       return renderAppShell({
-        title: "Safe Online Exam Required",
+        title: uiText.pages.safeOnlineExamRequired,
         view: "seb-required",
         initialData: {
           courseId,
@@ -682,7 +699,7 @@ export class LtiController {
       ? await this.enabledStudentQuizzes(courseId, request, principal)
       : { quizzes: [], availabilityIncomplete: false };
     return renderAppShell({
-      title: "Safe Online Exam",
+      title: uiText.pages.safeOnlineExam,
       view: "student",
       initialData: {
         courseId,
@@ -706,7 +723,7 @@ export class LtiController {
 
   private renderStudentSessionAuthorizationView(resumeAssessment = false): string {
     return renderAppShell({
-      title: "Connect Canvas",
+      title: uiText.pages.connectCanvas,
       view: "student-session-authorization",
       initialData: {
         authUrl: "/api/student-session-authorize",
@@ -749,7 +766,7 @@ export class LtiController {
               courseId,
               quiz.id,
               quiz.title,
-              "Classic Quiz",
+              uiText.pages.classicQuiz,
               quiz.htmlUrl,
               setting
             )
@@ -779,7 +796,7 @@ export class LtiController {
             courseId,
             item.id,
             item.title,
-            "New Quiz",
+            uiText.pages.newQuiz,
             item.htmlUrl,
             setting
           )
@@ -902,8 +919,8 @@ export class LtiController {
           principal,
           courseId || parsedNewQuiz?.courseId || setting?.courseId || "",
           canonicalContentId,
-          content?.title || "New Quiz",
-          "New Quiz",
+          content?.title || uiText.pages.newQuiz,
+          uiText.pages.newQuiz,
           content?.htmlUrl || setting?.htmlUrl || null,
           setting
         )),
@@ -922,8 +939,8 @@ export class LtiController {
         principal,
         courseId || quiz?.courseId || setting?.courseId || "",
         quizId,
-        quiz?.title || "Canvas Quiz",
-        "Classic Quiz",
+        quiz?.title || uiText.pages.canvasQuiz,
+        uiText.pages.classicQuiz,
         quiz?.htmlUrl || null,
         setting
       )),

@@ -1,3 +1,4 @@
+import { copy as uiText, interpolate } from "../../lib/messages.js";
 import { BookOpen, ExternalLink, Lock, RefreshCw, Search, Settings, Shield, ShieldCheck, Unlock } from "lucide-react";
 import { lazy, Suspense, useMemo, useState } from "react";
 import clsx from "clsx";
@@ -93,7 +94,7 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
     const enabled = !!settings[item.id]?.sebRequired;
     if (!enabled && !canEnableSebAssessment(settings[item.id], courseDefaults)) {
       openCourseSettings("password");
-      pushToast("error", "Set an exit password in Settings before enabling Safe Online Exam.");
+      pushToast("error", uiText.instructorDashboard.setAnExitPasswordInSettingsBefore);
       return;
     }
     setBusyId(item.id);
@@ -105,7 +106,7 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
       if (redirectForAuth(body)) return;
       if (!body.success) {
         handleRecovery(body);
-        pushToast("error", apiMessage(body, "The Safe Online Exam setting could not be updated."));
+        pushToast("error", apiMessage(body, uiText.instructorDashboard.theSafeOnlineExamSettingCouldNot));
       } else {
         setSettings((current) => ({
           ...current,
@@ -121,18 +122,18 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
         pushToast(
           "success",
           enabled
-            ? "Safe Online Exam disabled."
+            ? uiText.instructorDashboard.safeOnlineExamDisabled
             : apiMessage(
                 body,
                 item.published === true
-                  ? "Safe Online Exam enabled."
-                  : "Safe Online Exam configured. Publish and check readiness in Canvas before students begin."
+                  ? uiText.instructorDashboard.safeOnlineExamEnabled
+                  : uiText.instructorDashboard.safeOnlineExamConfiguredPublishAndCheck
               )
         );
       }
     } catch (error) {
       handleRecovery(error);
-      pushToast("error", errorMessage(error, "The Safe Online Exam setting could not be updated."));
+      pushToast("error", errorMessage(error, uiText.instructorDashboard.theSafeOnlineExamSettingCouldNot));
     } finally {
       setBusyId(null);
     }
@@ -166,22 +167,31 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
         pushToast(
           body.blockedCount > 0 && !onlyScheduled ? "error" : "success",
           onlyScheduled
-            ? `${body.readyCount || 0} ready; ${body.blockedCount || 0} configured and waiting for its Canvas opening time.`
-            : `${body.readyCount || 0} ready; ${body.blockedCount || 0} configured but not ready.`
+            ? interpolate(uiText.instructorDashboard.scheduledReadiness, {
+                ready: body.readyCount || 0,
+                blocked: body.blockedCount || 0
+              })
+            : interpolate(uiText.instructorDashboard.blockedReadiness, {
+                ready: body.readyCount || 0,
+                blocked: body.blockedCount || 0
+              })
         );
       } else {
         handleRecovery(body);
-        pushToast("error", apiMessage(body, "Could not refresh Canvas content."));
+        pushToast("error", apiMessage(body, uiText.instructorDashboard.couldNotRefreshCanvasContent));
       }
     } catch (error) {
       handleRecovery(error);
-      pushToast("error", errorMessage(error, "Could not refresh Canvas content."));
+      pushToast("error", errorMessage(error, uiText.instructorDashboard.couldNotRefreshCanvasContent));
     } finally {
       setBusyId(null);
     }
   }
 
-  async function saveCourseDefaults(next: CourseSebDefaults, successMessage = "Course defaults saved.") {
+  async function saveCourseDefaults(
+    next: CourseSebDefaults,
+    successMessage = uiText.instructorDashboard.courseDefaultsSaved
+  ) {
     const body = await requestJson(`/api/quizzes/course/${encodeURIComponent(data.courseId)}/defaults`, {
       method: "PUT",
       headers: { "content-type": "application/json", ...actionHeaders(data.authToken) },
@@ -205,7 +215,7 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
   async function completeSetupWizard(next: CourseSebDefaults) {
     await saveCourseDefaults({ ...next, setupCompleted: true }, "");
     setShowSetupWizard(false);
-    pushToast("success", "Course setup complete. You can now enable your first assessment.");
+    pushToast("success", uiText.instructorDashboard.courseSetupCompleteYouCanNowEnable);
   }
 
   return (
@@ -214,28 +224,30 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
         <div className="topbar-title">
           <BrandMark />
           <div>
-            <h1>Safe Online Exam</h1>
-            <p>{data.courseName || `Course ${data.courseId}`}</p>
+            <h1>{uiText.instructorDashboard.safeOnlineExam}</h1>
+            <p>
+              {data.courseName || interpolate(uiText.instructorDashboard.courseCourseId, { courseId: data.courseId })}
+            </p>
           </div>
         </div>
         <div className="topbar-actions">
           <div className="stat-pill">
-            <span>Total</span>
+            <span>{uiText.instructorDashboard.total}</span>
             <strong>{items.length}</strong>
           </div>
           <div className="stat-pill active">
-            <span>Ready</span>
+            <span>{uiText.instructorDashboard.ready}</span>
             <strong>{readyCount}</strong>
           </div>
           <div className="stat-pill">
-            <span>Configured</span>
+            <span>{uiText.instructorDashboard.configured}</span>
             <strong>{configuredCount}</strong>
           </div>
           <button
             className="icon-button"
             onClick={refresh}
             disabled={busyId === "refresh"}
-            title="Refresh Canvas content"
+            title={uiText.instructorDashboard.refreshCanvasContent}
           >
             <RefreshCw size={18} />
           </button>
@@ -244,7 +256,8 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
             type="button"
             onClick={() => openCourseSettings()}
           >
-            <Settings size={16} /> Settings
+            <Settings size={16} />
+            {uiText.instructorDashboard.settings}
           </button>
         </div>
       </header>
@@ -252,7 +265,9 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
       <Suspense fallback={<InstructorDialogLoadingFallback />}>
         {showSetupWizard && (
           <InstructorSetupWizard
-            courseName={data.courseName || `Course ${data.courseId}`}
+            courseName={
+              data.courseName || interpolate(uiText.instructorDashboard.courseCourseId, { courseId: data.courseId })
+            }
             defaults={courseDefaults}
             securityReady={courseSecurityReady}
             enabledAssessmentCount={onboarding.enabledAssessmentCount || configuredCount}
@@ -268,17 +283,21 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
       <section className="work-surface assessment-surface">
         <div className="list-header">
           <div>
-            <h2>Assessments</h2>
+            <h2>{uiText.instructorDashboard.assessments}</h2>
           </div>
           <div className="search">
             <Search size={18} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search quizzes" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={uiText.instructorDashboard.searchQuizzes}
+            />
           </div>
         </div>
         {needsExitPassword && (
           <div className="notice error">
-            <Lock size={17} /> Set an exit password in Course defaults before enabling Safe Online Exam for these
-            quizzes.
+            <Lock size={17} />
+            {uiText.instructorDashboard.setAnExitPasswordInCourseDefaults}
           </div>
         )}
         <div className="content-list">
@@ -297,14 +316,16 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
                   <div>
                     <h3>{item.title}</h3>
                     <p>
-                      {item.quizTypeDisplay || item.contentType || "Canvas content"}
+                      {item.quizTypeDisplay || item.contentType || uiText.instructorDashboard.canvasContent}
                       <span className={clsx("assessment-status", ready && "enabled")}>
                         {ready ? <ShieldCheck size={13} /> : <Shield size={13} />}
-                        {enabled ? readinessMessage(item.readiness?.status) : "Browser not required"}
+                        {enabled
+                          ? readinessMessage(item.readiness?.status)
+                          : uiText.instructorDashboard.browserNotRequired}
                       </span>
                       {enabled && (
                         <span className="assessment-status">
-                          Canvas:{" "}
+                          {uiText.instructorDashboard.canvas}{" "}
                           {publicationLabel(
                             item.readiness?.publicationStatus || item.publication?.status,
                             item.published
@@ -322,13 +343,17 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
                       href={item.htmlUrl}
                       target="_blank"
                       rel="noreferrer"
-                      title="Open in Canvas"
+                      title={uiText.instructorDashboard.openInCanvas}
                     >
                       <ExternalLink size={17} />
                     </a>
                   )}
                   {enabled && (
-                    <button className="icon-button" onClick={() => setActiveItem(item)} title="Quiz settings">
+                    <button
+                      className="icon-button"
+                      onClick={() => setActiveItem(item)}
+                      title={uiText.instructorDashboard.quizSettings}
+                    >
                       <Settings size={17} />
                     </button>
                   )}
@@ -339,13 +364,13 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
                     title={
                       canEnable
                         ? enabled
-                          ? "Disable Safe Online Exam"
-                          : "Enable Safe Online Exam"
-                        : "Set an exit password in Course defaults before enabling Safe Online Exam"
+                          ? uiText.instructorDashboard.disableSafeOnlineExam
+                          : uiText.instructorDashboard.enableSafeOnlineExam
+                        : uiText.instructorDashboard.setAnExitPasswordInCourseDefaultsEnablingSafeOnlineExam
                     }
                   >
                     {enabled ? <Unlock size={16} /> : <Lock size={16} />}
-                    {enabled ? "Disable" : "Enable"}
+                    {enabled ? uiText.instructorDashboard.disable : uiText.instructorDashboard.enable}
                   </button>
                 </div>
               </article>
@@ -353,8 +378,12 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
           })}
           {filtered.length === 0 && (
             <EmptyState
-              title={items.length === 0 ? "No quizzes in this course" : "No quizzes found"}
-              message={items.length === 0 ? undefined : "Try a different search."}
+              title={
+                items.length === 0
+                  ? uiText.instructorDashboard.noQuizzesInThisCourse
+                  : uiText.instructorDashboard.noQuizzesFound
+              }
+              message={items.length === 0 ? undefined : uiText.instructorDashboard.tryADifferentSearch}
             />
           )}
         </div>
@@ -373,11 +402,11 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
             onSaved={(saved) => {
               setSettings((current) => ({ ...current, [activeItem.id]: saved.setting || saved }));
               setActiveItem(null);
-              pushToast("success", "Quiz settings saved.");
+              pushToast("success", uiText.instructorDashboard.quizSettingsSaved);
             }}
             onReset={(saved) => {
               setSettings((current) => ({ ...current, [activeItem.id]: saved.setting || saved }));
-              pushToast("success", "Quiz reset to course defaults.");
+              pushToast("success", uiText.instructorDashboard.quizResetToCourseDefaults);
             }}
           />
         )}
@@ -403,13 +432,13 @@ export function TeacherDashboard({ data }: { data: Record<string, any> }) {
 }
 
 function publicationLabel(status?: string, published?: boolean | null): string {
-  if (status === "published") return "Published";
-  if (status === "unpublished") return "Unpublished";
-  if (status === "conflict") return "Needs review";
-  if (status === "unknown") return "Needs refresh";
-  if (published === true) return "Published";
-  if (published === false) return "Unpublished";
-  return "Needs refresh";
+  if (status === "published") return uiText.instructorDashboard.published;
+  if (status === "unpublished") return uiText.instructorDashboard.unpublished;
+  if (status === "conflict") return uiText.instructorDashboard.needsReview;
+  if (status === "unknown") return uiText.instructorDashboard.needsRefresh;
+  if (published === true) return uiText.instructorDashboard.published;
+  if (published === false) return uiText.instructorDashboard.unpublished;
+  return uiText.instructorDashboard.needsRefresh;
 }
 
 function applyReadiness(item: QuizView, readiness: QuizView["readiness"]): QuizView {
@@ -439,41 +468,43 @@ function formatCanvasTime(value?: string | null): string | null {
 function availabilityWindowLabel(unlockAt?: string | null, lockAt?: string | null): string | null {
   const opens = formatCanvasTime(unlockAt);
   const closes = formatCanvasTime(lockAt);
-  const parts = [opens ? `Opens ${opens}` : null, closes ? `Closes ${closes}` : null].filter(
-    (value): value is string => !!value
-  );
+  const parts = [
+    opens ? interpolate(uiText.instructorDashboard.opensAt, { opens: opens }) : null,
+    closes ? interpolate(uiText.instructorDashboard.closesAt, { closes: closes }) : null
+  ].filter((value): value is string => !!value);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 function readinessMessage(status?: string): string {
   switch (status) {
     case "ready":
-      return "Ready";
+      return uiText.instructorDashboard.ready;
     case "configured_unpublished":
-      return "Configured — publish in Canvas";
+      return uiText.instructorDashboard.configuredPublishInCanvas;
     case "not_yet_open":
-      return "Configured — not open yet";
+      return uiText.instructorDashboard.configuredNotOpenYet;
     case "closed":
-      return "Configured — closed";
+      return uiText.instructorDashboard.configuredClosed;
     case "publication_conflict":
-      return "Configured — review Canvas status";
+      return uiText.instructorDashboard.configuredReviewCanvasStatus;
     case "publication_unknown":
     case "canvas_stale":
-      return "Configured — refresh needed";
+      return uiText.instructorDashboard.configuredRefreshNeeded;
     case "canvas_missing":
-      return "Configured — not found in Canvas";
+      return uiText.instructorDashboard.configuredNotFoundInCanvas;
     case "settings_incomplete":
-      return "Configured — finish setup";
+      return uiText.instructorDashboard.configuredFinishSetup;
     default:
-      return "Configured — not ready";
+      return uiText.instructorDashboard.configuredNotReady;
   }
 }
 
 function InstructorDialogLoadingFallback() {
   return (
     <div className="dialog-backdrop" role="presentation">
-      <section className="dialog" role="status" aria-label="Loading assessment settings">
-        <RefreshCw className="spin" size={18} /> Loading assessment settings…
+      <section className="dialog" role="status" aria-label={uiText.instructorDashboard.loadingAssessmentSettings}>
+        <RefreshCw className="spin" size={18} />
+        {uiText.instructorDashboard.loadingSettingsInline}
       </section>
     </div>
   );

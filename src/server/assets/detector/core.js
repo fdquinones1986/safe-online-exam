@@ -1,5 +1,8 @@
     'use strict';
 
+    const detectorCatalog = '__DETECTOR_CATALOG__';
+    const detectorText = detectorCatalog['__APP_LOCALE__'] || detectorCatalog.en;
+
     const SEB_DOWNLOAD_BASE_URL = "__SEB_BASE_URL__";
     const LTI_CLIENT_ID = "__LTI_CLIENT_ID__";
     const LTI_DEPLOYMENT_ID_CHECKING_ENABLED = "__LTI_DEPLOYMENT_ID_CHECKING_ENABLED__";

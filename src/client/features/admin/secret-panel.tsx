@@ -1,3 +1,4 @@
+import { copy as uiText, interpolate } from "../../lib/messages.js";
 import { Shield } from "lucide-react";
 import clsx from "clsx";
 import type { RevealedSecrets } from "../../types.js";
@@ -16,10 +17,12 @@ export function SecretPanel({ secret, compact = false }: { secret?: RevealedSecr
           </span>
         ))
       ) : (
-        <span>No passwords configured.</span>
+        <span>{uiText.adminSecretPanel.noPasswordsConfigured}</span>
       )}
       <small className="admin-secret-expiry">
-        Hidden automatically in {Math.max(0, Math.ceil((secret.expiresAt - Date.now()) / 1000))}s
+        {interpolate(uiText.adminSecretPanel.expiresIn, {
+          seconds: Math.max(0, Math.ceil((secret.expiresAt - Date.now()) / 1000))
+        })}
       </small>
     </div>
   );

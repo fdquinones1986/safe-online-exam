@@ -1,3 +1,4 @@
+import { locale, copy } from "./messages.js";
 import { diagnostics } from "../diagnostics/runtime.js";
 import { clientEntryModulePreloads } from "./static-assets.js";
 
@@ -10,6 +11,7 @@ export interface AppShellOptions {
 export function renderAppShell(options: AppShellOptions): string {
   const payload = JSON.stringify({
     view: options.view,
+    locale,
     data: {
       ...(options.initialData || {}),
       ...(diagnostics.current()?.attemptId && diagnostics.active(diagnostics.current()?.courseId)
@@ -34,7 +36,7 @@ export function renderAppShell(options: AppShellOptions): string {
     .join("\n");
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${locale}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -56,14 +58,14 @@ ${modulePreloads ? `${modulePreloads}\n` : ""}    <script id="seb-bootstrap" typ
     </style>
   </head>
   <body>
-    <div id="root"><main class="seb-app-loading" role="status" aria-live="polite" aria-label="Loading Safe Online Exam"><section class="seb-app-loading__card"><div class="seb-app-loading__heading"></div><div class="seb-app-loading__line"></div><div class="seb-app-loading__row"></div><div class="seb-app-loading__row"></div><div class="seb-app-loading__row"></div></section></main></div>
+    <div id="root"><main class="seb-app-loading" role="status" aria-live="polite" aria-label="${escapeHtml(copy.pages.loading)}"><section class="seb-app-loading__card"><div class="seb-app-loading__heading"></div><div class="seb-app-loading__line"></div><div class="seb-app-loading__row"></div><div class="seb-app-loading__row"></div><div class="seb-app-loading__row"></div></section></main></div>
   </body>
 </html>`;
 }
 
 export function renderFallbackHtml(title: string, body: string): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="${locale}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

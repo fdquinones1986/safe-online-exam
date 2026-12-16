@@ -1,3 +1,4 @@
+import { catalogs } from "../../shared/i18n/index.js";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -7,7 +8,11 @@ const DETECTOR_PREFIX =
 const DETECTOR_SUFFIX = "})();\n";
 
 function assembleDetectorSource(fragments: string[]): string {
-  return `${DETECTOR_PREFIX}${fragments.join("")}${DETECTOR_SUFFIX}`;
+  const catalog = JSON.stringify(
+    Object.fromEntries(Object.entries(catalogs).map(([locale, catalog]) => [locale, catalog.detector]))
+  );
+  const body = fragments.join("").replace("'__DETECTOR_CATALOG__'", () => catalog);
+  return `${DETECTOR_PREFIX}${body}${DETECTOR_SUFFIX}`;
 }
 
 export async function readDetectorSource(directory: string): Promise<string> {

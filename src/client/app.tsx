@@ -1,3 +1,4 @@
+import { copy as uiText } from "./lib/messages.js";
 import { lazy, Suspense } from "react";
 import { readBootstrap } from "./lib/bootstrap.js";
 
@@ -102,7 +103,7 @@ function renderView() {
 
 function AppLoadingPage() {
   return (
-    <main className="seb-app-loading" role="status" aria-live="polite" aria-label="Loading Safe Online Exam">
+    <main className="seb-app-loading" role="status" aria-live="polite" aria-label={uiText.app.loadingSafeOnlineExam}>
       <section className="seb-app-loading__card">
         <div className="seb-app-loading__heading" />
         <div className="seb-app-loading__line" />

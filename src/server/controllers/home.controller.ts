@@ -1,3 +1,5 @@
+import { escapeHtml } from "../http/app-shell.js";
+import { copy as uiText } from "../http/messages.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Controller, Get, Header, Res, ServiceUnavailableException } from "@nestjs/common";
@@ -17,7 +19,7 @@ export class HomeController {
   @Header("content-type", "text/html; charset=utf-8")
   home(): string {
     return renderAppShell({
-      title: "Safe Online Exam",
+      title: uiText.pages.safeOnlineExam,
       view: "service-status",
       initialData: this.testbedStatus()
     });
@@ -27,8 +29,8 @@ export class HomeController {
   @Header("content-type", "text/html; charset=utf-8")
   login(): string {
     return renderFallbackHtml(
-      "Launch from Canvas",
-      "<h1>Launch from Canvas</h1><p>This tool is available through Canvas. Open the course in Canvas and launch Safe Online Exam from the configured LTI link.</p>"
+      uiText.pages.launchFromCanvas,
+      `<h1>${escapeHtml(uiText.pages.launchFromCanvas)}</h1><p>${escapeHtml(uiText.pages.thisToolIsAvailableThroughCanvasOpen)}</p>`
     );
   }
 
@@ -47,7 +49,7 @@ export class HomeController {
   private renderSetup(detailed: boolean): string {
     const toolUrl = this.config.getRequiredToolUrl();
     return renderAppShell({
-      title: "Safe Online Exam setup",
+      title: uiText.pages.safeOnlineExamSetup,
       view: "admin-setup",
       initialData: {
         toolUrl,

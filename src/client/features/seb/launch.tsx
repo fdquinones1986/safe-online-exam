@@ -1,3 +1,4 @@
+import { copy as uiText } from "../../lib/messages.js";
 import { AlertCircle, ArrowLeft, ExternalLink, Shield, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
@@ -30,22 +31,23 @@ export function SebDownloadPage({ data }: { data: Record<string, any> }) {
     <>
       <MessagePage
         icon={<Shield />}
-        title="Safe Exam Browser Required"
+        title={uiText.sebLaunch.safeExamBrowserRequired}
         message={
           readinessRecommended
-            ? "Before opening this assessment, you can run the optional setup check on this computer."
-            : "Open this assessment in Safe Exam Browser when you are ready. If prompted, allow Safe Exam Browser to open."
+            ? uiText.sebLaunch.beforeOpeningThisAssessmentYouCanRun
+            : uiText.sebLaunch.openThisAssessmentInSafeExamBrowser
         }
         action={
           <>
             <ReturnToCourseButton returnUrl={courseReturnUrl} />
             <button className="button secondary" type="button" onClick={() => setShowSetupCheck(true)}>
-              <ShieldCheck size={16} /> {readinessRecommended ? "Setup check (recommended)" : "Setup check"}
+              <ShieldCheck size={16} />{" "}
+              {readinessRecommended ? uiText.sebLaunch.setupCheckRecommended : uiText.sebLaunch.setupCheck}
             </button>
             <SebLaunchButton
               grantUrl={data.configGrantUrl}
               token={data.configGrantToken}
-              label="Open Safe Exam Browser"
+              label={uiText.sebLaunch.openSafeExamBrowser}
               browserReturnUrl={courseReturnUrl}
             />
           </>
@@ -87,7 +89,7 @@ export function SebLaunchButton({
 
   const launch = async () => {
     if (!grantUrl || !token || launching) {
-      setError("Reopen Safe Online Exam from Canvas and try again.");
+      setError(uiText.sebLaunch.reopenSafeOnlineExamFromCanvasAnd);
       return;
     }
     let handoffStarted = false;
@@ -118,10 +120,7 @@ export function SebLaunchButton({
       handoffStarted = true;
     } catch (launchError) {
       const recovery = onboardingRecovery(launchError, "student");
-      setError(
-        recovery?.message ||
-          errorMessage(launchError, "Safe Online Exam could not prepare this quiz. Reopen it from Canvas and try again")
-      );
+      setError(recovery?.message || errorMessage(launchError, uiText.sebLaunch.safeOnlineExamCouldNotPrepareThis));
     } finally {
       if (!handoffStarted) {
         setLaunching(false);
@@ -134,7 +133,7 @@ export function SebLaunchButton({
     <span>
       <button className="button primary" type="button" disabled={launching} onClick={() => void launch()}>
         <ExternalLink size={16} />
-        {launching ? (openingHandoff ? "Opening Safe Exam Browser…" : "Preparing…") : label}
+        {launching ? (openingHandoff ? uiText.sebLaunch.openingSafeExamBrowser : uiText.sebLaunch.preparing) : label}
       </button>
       {error && (
         <span className="field-error" role="alert">
@@ -222,8 +221,8 @@ function SebLaunchHandoffUnavailablePage({ returnUrl }: { returnUrl: string }) {
   return (
     <MessagePage
       icon={<AlertCircle />}
-      title="This Safe Exam Browser launch has ended"
-      message="Each launch link can be used only once. Return to your Canvas course and reopen the assessment if you still need it."
+      title={uiText.sebLaunch.thisSafeExamBrowserLaunchHasEnded}
+      message={uiText.sebLaunch.eachLaunchLinkCanBeUsedOnly}
       action={<ReturnToCourseButton returnUrl={returnUrl} primary />}
     />
   );
@@ -257,7 +256,8 @@ export function SebLaunchingPage({ data }: { data: Record<string, any> }) {
                 href={retryUrl || sebLaunchUrl}
                 onClick={retryUrl ? undefined : startLaunchRecovery}
               >
-                <ExternalLink size={16} /> {retryUrl ? "Start a new launch" : "Try opening again"}
+                <ExternalLink size={16} />{" "}
+                {retryUrl ? uiText.sebLaunch.startANewLaunch : uiText.sebLaunch.tryOpeningAgain}
               </a>
             )}
           </div>
@@ -293,31 +293,29 @@ function sebLaunchPresentation(purpose: unknown): {
 } {
   if (purpose === "student-list") {
     return {
-      title: "Opening your quiz",
-      message: "Safe Exam Browser is opening your selected quiz. If your browser asks, select Open Safe Exam Browser.",
-      recoveryNextStep: "download it, then return to your Canvas course and open the quiz again."
+      title: uiText.sebLaunch.openingYourQuiz,
+      message: uiText.sebLaunch.safeExamBrowserIsOpeningYourSelected,
+      recoveryNextStep: uiText.sebLaunch.retryQuiz
     };
   }
   if (purpose === "setup-check") {
     return {
-      title: "Opening Safe Exam Browser",
-      message:
-        "We’re opening your setup check in Safe Exam Browser. If your browser asks, select Open Safe Exam Browser.",
-      recoveryNextStep: "download it, then return to your course and run the setup check again."
+      title: uiText.sebLaunch.launchTitle,
+      message: uiText.sebLaunch.weReOpeningYourSetupCheckIn,
+      recoveryNextStep: uiText.sebLaunch.retrySetup
     };
   }
   if (purpose === "assessment") {
     return {
-      title: "Opening Safe Exam Browser",
-      message:
-        "We’re opening your assessment in Safe Exam Browser. If your browser asks, select Open Safe Exam Browser.",
-      recoveryNextStep: "download it, then return to your Canvas course and open the assessment again."
+      title: uiText.sebLaunch.launchTitle,
+      message: uiText.sebLaunch.weReOpeningYourAssessmentInSafe,
+      recoveryNextStep: uiText.sebLaunch.retryAssessment
     };
   }
   return {
-    title: "Opening Safe Exam Browser",
-    message: "We’re opening Safe Exam Browser. If your browser asks, select Open Safe Exam Browser.",
-    recoveryNextStep: "download it, then return to your Canvas course and reopen the assessment."
+    title: uiText.sebLaunch.launchTitle,
+    message: uiText.sebLaunch.weReOpeningSafeExamBrowserIf,
+    recoveryNextStep: uiText.sebLaunch.retryLaunch
   };
 }
 
@@ -329,7 +327,8 @@ function ReturnToCourseButton({ returnUrl, primary = false }: { returnUrl: strin
       type="button"
       onClick={() => window.location.replace(safeReturnUrl)}
     >
-      <ArrowLeft size={16} /> Return to course
+      <ArrowLeft size={16} />
+      {uiText.sebLaunch.returnToCourse}
     </button>
   );
 }
@@ -389,8 +388,11 @@ function SebLaunchRecoveryNotice({
           <ShieldCheck size={17} />
         </span>
         <div>
-          <strong>Need Safe Exam Browser?</strong>
-          <p>If it did not open, {nextStep}</p>
+          <strong>{uiText.sebLaunch.needSafeExamBrowser}</strong>
+          <p>
+            {uiText.sebLaunch.ifItDidNotOpen}
+            {nextStep}
+          </p>
         </div>
       </div>
       <a
@@ -400,7 +402,8 @@ function SebLaunchRecoveryNotice({
         rel="noopener noreferrer"
         referrerPolicy="no-referrer"
       >
-        <ExternalLink size={15} /> Download Safe Exam Browser
+        <ExternalLink size={15} />
+        {uiText.sebLaunch.downloadSafeExamBrowser}
       </a>
     </div>
   );

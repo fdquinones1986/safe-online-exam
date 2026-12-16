@@ -1,3 +1,4 @@
+import { copy as uiText, interpolate } from "../../lib/messages.js";
 import { AlertCircle, BookOpen, RefreshCw, SlidersHorizontal, Trash2, X } from "lucide-react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -136,7 +137,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
       }));
       setSelectedCourseId(resolvedSelection);
     } catch (value) {
-      setError(errorMessage(value, "The school dashboard could not be loaded."));
+      setError(errorMessage(value, uiText.adminDashboard.theSchoolDashboardCouldNotBeLoaded));
     } finally {
       setLoading(false);
     }
@@ -162,7 +163,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
           : current
       );
     } catch (value) {
-      pushToast("error", errorMessage(value, "More courses could not be loaded."));
+      pushToast("error", errorMessage(value, uiText.adminDashboard.moreCoursesCouldNotBeLoaded));
     } finally {
       stopBusy(key);
     }
@@ -184,7 +185,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
       return;
     }
     void loadCourseDetail(selectedCourseId).catch((value) =>
-      pushToast("error", errorMessage(value, "The course details could not be loaded."))
+      pushToast("error", errorMessage(value, uiText.adminDashboard.theCourseDetailsCouldNotBeLoaded))
     );
   }, [selectedCourseId, overviewReady]);
 
@@ -213,9 +214,9 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
         setIncludePast(false);
       }
       await loadOverview(false, query, false);
-      pushToast("success", "Operational term updated for all administrators.");
+      pushToast("success", uiText.adminDashboard.operationalTermUpdatedForAllAdministrators);
     } catch (value) {
-      pushToast("error", errorMessage(value, "The operational term could not be updated."));
+      pushToast("error", errorMessage(value, uiText.adminDashboard.theOperationalTermCouldNotBeUpdated));
     } finally {
       stopBusy(key);
     }
@@ -253,7 +254,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
         key.startsWith("assign-preset:") ? loadPresets() : Promise.resolve()
       ]);
     } catch (value) {
-      pushToast("error", errorMessage(value, "The administrator action could not be completed."));
+      pushToast("error", errorMessage(value, uiText.adminDashboard.theAdministratorActionCouldNotBeCompleted));
     } finally {
       stopBusy(key);
     }
@@ -268,9 +269,9 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
         ...current,
         [key]: secret
       }));
-      if (!secret.values.length) pushToast("success", "No passwords are currently configured here.");
+      if (!secret.values.length) pushToast("success", uiText.adminDashboard.noPasswordsAreCurrentlyConfiguredHere);
     } catch (value) {
-      pushToast("error", errorMessage(value, "Passwords could not be revealed."));
+      pushToast("error", errorMessage(value, uiText.adminDashboard.passwordsCouldNotBeRevealed));
     } finally {
       stopBusy(key);
     }
@@ -284,11 +285,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
   }
 
   async function rotateCourseQuitPassword(course: AdminCourseView) {
-    if (
-      !window.confirm(
-        "Rotate this course exit password? Existing downloaded Safe Online Exam configuration files will no longer contain the current password."
-      )
-    ) {
+    if (!window.confirm(uiText.adminDashboard.rotateThisCourseExitPasswordExistingDownloaded)) {
       return;
     }
     const key = `course:${course.id}`;
@@ -300,10 +297,10 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
         headers: actionHeaders(data.authToken)
       });
       storeRevealedSecrets(key, body);
-      pushToast("success", "Course exit password rotated and shown for 30 seconds.");
+      pushToast("success", uiText.adminDashboard.courseExitPasswordRotatedAndShownFor);
       await loadCourseDetail(course.id);
     } catch (value) {
-      pushToast("error", errorMessage(value, "The course exit password could not be rotated."));
+      pushToast("error", errorMessage(value, uiText.adminDashboard.theCourseExitPasswordCouldNotBe));
     } finally {
       stopBusy(busyKey);
     }
@@ -330,7 +327,12 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
       setCourseToReset(null);
       pushToast(
         "success",
-        `${Number(body.disabledAssessmentCount || 0)} Canvas assessment${Number(body.disabledAssessmentCount || 0) === 1 ? " was" : "s were"} disabled. ${course.name} will open as a new Safe Online Exam course.`
+        interpolate(
+          Number(body.disabledAssessmentCount || 0) === 1
+            ? uiText.adminDashboard.resetOne
+            : uiText.adminDashboard.resetOther,
+          { value: Number(body.disabledAssessmentCount || 0), name: course.name }
+        )
       );
     } finally {
       stopBusy(busyKey);
@@ -354,7 +356,12 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
     }
     if (Number(result.rollout?.failed || 0) > 0) {
       throw new Error(
-        `${result.rollout.failed} course${result.rollout.failed === 1 ? "" : "s"} could not be updated. Retry the rollout from the tool card.`
+        interpolate(
+          result.rollout.failed === 1
+            ? uiText.adminDashboard.rolloutFailureOne
+            : uiText.adminDashboard.rolloutFailureOther,
+          { failed: result.rollout.failed }
+        )
       );
     }
     return result;
@@ -388,13 +395,21 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
     }
     await loadPresets();
     setEditingPreset(null);
-    pushToast("success", current ? "School tool preset updated." : "School tool preset created.");
+    pushToast(
+      "success",
+      current ? uiText.adminDashboard.schoolToolPresetUpdated : uiText.adminDashboard.schoolToolPresetCreated
+    );
   }
 
   async function deletePreset(preset: AdminToolPresetView) {
     if (
       !window.confirm(
-        `Delete “${preset.name}”? It will be removed from ${preset.assignedCourseCount} assigned course${preset.assignedCourseCount === 1 ? "" : "s"}.`
+        interpolate(
+          preset.assignedCourseCount === 1
+            ? uiText.adminDashboard.deletePresetOne
+            : uiText.adminDashboard.deletePresetOther,
+          { name: preset.name, assignedCourseCount: preset.assignedCourseCount }
+        )
       )
     ) {
       return;
@@ -409,10 +424,10 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
         method: "DELETE",
         headers: actionHeaders(data.authToken)
       });
-      pushToast("success", "School tool preset deleted.");
+      pushToast("success", uiText.adminDashboard.schoolToolPresetDeleted);
       await Promise.all([loadPresets(), loadOverview(true)]);
     } catch (value) {
-      pushToast("error", errorMessage(value, "The school tool preset could not be deleted."));
+      pushToast("error", errorMessage(value, uiText.adminDashboard.theSchoolToolPresetCouldNotBe));
     } finally {
       stopBusy(key);
     }
@@ -423,10 +438,12 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
     startBusy(key);
     void reconcilePreset(presetId, true)
       .then(() => {
-        pushToast("success", "The failed course updates were retried.");
+        pushToast("success", uiText.adminDashboard.theFailedCourseUpdatesWereRetried);
         return loadPresets();
       })
-      .catch((value) => pushToast("error", errorMessage(value, "Some course updates still need attention.")))
+      .catch((value) =>
+        pushToast("error", errorMessage(value, uiText.adminDashboard.someCourseUpdatesStillNeedAttention))
+      )
       .finally(() => stopBusy(key));
   }
 
@@ -440,15 +457,15 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
   }> = [
     {
       id: "courses",
-      label: "Courses",
-      description: "Manage configured courses and assessments",
+      label: uiText.adminDashboard.courses,
+      description: uiText.adminDashboard.manageConfiguredCoursesAndAssessments,
       count: summary.configuredCourseCount || 0,
       icon: <BookOpen size={17} />
     },
     {
       id: "institution",
-      label: "Institution settings",
-      description: "Manage approved exam tools",
+      label: uiText.adminDashboard.institutionSettings,
+      description: uiText.adminDashboard.manageApprovedExamTools,
       count: summary.toolPresetCount || overview?.toolPresets?.length || 0,
       icon: <SlidersHorizontal size={17} />
     }
@@ -478,21 +495,24 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
         <div className="topbar-title">
           <BrandMark />
           <div>
-            <h1>Safe Online Exam Admin</h1>
-            <p>{overview?.account?.name || `Canvas account ${data.rootAccountId || ""}`}</p>
+            <h1>{uiText.adminDashboard.safeOnlineExamAdmin}</h1>
+            <p>
+              {overview?.account?.name ||
+                interpolate(uiText.adminDashboard.canvasAccountValue, { value: data.rootAccountId || "" })}
+            </p>
           </div>
         </div>
         <div className="topbar-actions admin-summary-pills">
           <div className="stat-pill">
-            <span>Courses</span>
+            <span>{uiText.adminDashboard.courses}</span>
             <strong>{summary.courseCount || 0}</strong>
           </div>
           <div className="stat-pill">
-            <span>Assessments</span>
+            <span>{uiText.adminDashboard.assessments}</span>
             <strong>{summary.assessmentCount || 0}</strong>
           </div>
           <div className="stat-pill active">
-            <span>Safe Online Exam active</span>
+            <span>{uiText.adminDashboard.safeOnlineExamActive}</span>
             <strong>{summary.enabledAssessmentCount || 0}</strong>
           </div>
           <button
@@ -500,7 +520,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
             type="button"
             onClick={() => void loadOverview()}
             disabled={loading}
-            title="Refresh dashboard"
+            title={uiText.adminDashboard.refreshDashboard}
           >
             <RefreshCw size={18} />
           </button>
@@ -513,7 +533,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
         </div>
       )}
 
-      <nav className="admin-tabs" aria-label="Administrator workspace" role="tablist">
+      <nav className="admin-tabs" aria-label={uiText.adminDashboard.administratorWorkspace} role="tablist">
         {sections.map((section) => (
           <button
             key={section.id}
@@ -588,7 +608,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
             onConnected={async () => {
               setConnectingCourses(false);
               await loadOverview(false);
-              pushToast("success", "The selected Canvas courses are now connected.");
+              pushToast("success", uiText.adminDashboard.theSelectedCanvasCoursesAreNowConnected);
             }}
           />
         )}
@@ -600,7 +620,7 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
               await runPresetRollout(rolloutPreset.id, assigned, all, courseIds);
               setRolloutPreset(null);
               if (selectedCourseId) await loadCourseDetail(selectedCourseId);
-              pushToast("success", "The exam tool rollout completed.");
+              pushToast("success", uiText.adminDashboard.theExamToolRolloutCompleted);
             }}
           />
         )}
@@ -624,8 +644,9 @@ export function AdminDashboard({ data }: { data: Record<string, any> }) {
 function AdminDialogLoadingFallback() {
   return (
     <div className="dialog-backdrop" role="presentation">
-      <section className="dialog" role="status" aria-label="Loading administrator controls">
-        <RefreshCw className="spin" size={18} /> Loading administrator controls…
+      <section className="dialog" role="status" aria-label={uiText.adminDashboard.loadingAdministratorControls}>
+        <RefreshCw className="spin" size={18} />
+        {uiText.adminDashboard.loadingControlsInline}
       </section>
     </div>
   );
@@ -635,7 +656,12 @@ function revealedSecrets(body: Record<string, any>): RevealedSecrets {
   const values = Object.entries((body.passwords || {}) as Record<string, { value?: unknown; source?: unknown }>)
     .filter(([, secret]) => typeof secret.value === "string" && secret.value.length > 0)
     .map(([name, secret]) => ({
-      label: name === "accessCode" ? "Canvas access code" : name === "start" ? "Start password" : "Exit password",
+      label:
+        name === "accessCode"
+          ? uiText.adminDashboard.canvasAccessCode
+          : name === "start"
+            ? uiText.adminDashboard.startPassword
+            : uiText.adminDashboard.exitPassword,
       value: String(secret.value),
       source: typeof secret.source === "string" ? secret.source : undefined
     }));
@@ -669,12 +695,7 @@ function AdminCourseResetDialog({
     try {
       await onReset(confirmation.trim());
     } catch (value) {
-      setError(
-        errorMessage(
-          value,
-          "The course reset could not be confirmed. Refresh the course and verify its Canvas assessment access codes before trying again"
-        )
-      );
+      setError(errorMessage(value, uiText.adminDashboard.theCourseResetCouldNotBeConfirmed));
     }
   };
 
@@ -688,15 +709,18 @@ function AdminCourseResetDialog({
       >
         <header className="dialog-header">
           <div>
-            <span className="section-kicker">Administrator-only reset</span>
-            <h2 id="admin-course-reset-title">Reset {course.name}?</h2>
+            <span className="section-kicker">{uiText.adminDashboard.administratorOnlyReset}</span>
+            <h2 id="admin-course-reset-title">
+              {uiText.adminDashboard.reset}
+              {course.name}?
+            </h2>
           </div>
           <button
             className="icon-button"
             type="button"
             disabled={busy}
             onClick={onClose}
-            aria-label="Close course reset"
+            aria-label={uiText.adminDashboard.closeCourseReset}
           >
             <X size={17} />
           </button>
@@ -704,24 +728,22 @@ function AdminCourseResetDialog({
         <div className="admin-course-reset-warning">
           <AlertCircle size={20} />
           <div>
-            <strong>This rebuilds the Safe Online Exam setup for this course.</strong>
-            <p>The reset completes in this order:</p>
+            <strong>{uiText.adminDashboard.thisRebuildsTheSafeOnlineExamSetup}</strong>
+            <p>{uiText.adminDashboard.theResetCompletesInThisOrder}</p>
             <ol>
-              <li>Remove Safe Online Exam access codes from every current Classic Quiz and New Quiz in Canvas.</li>
-              <li>
-                Delete the local course policy, assessment settings, outstanding course access grants, and school tool
-                assignments.
-              </li>
-              <li>Show the guided setup the next time an instructor opens this course.</li>
+              <li>{uiText.adminDashboard.removeSafeOnlineExamAccessCodesFrom}</li>
+              <li>{uiText.adminDashboard.deleteTheLocalCoursePolicyAssessmentSettings}</li>
+              <li>{uiText.adminDashboard.showTheGuidedSetupTheNextTime}</li>
             </ol>
           </div>
         </div>
         <p className="admin-course-reset-preserved">
-          Canvas authorization and the administrator connection stay in place. If Canvas cannot disable every
-          assessment, local records will not be deleted.
+          {uiText.adminDashboard.canvasAuthorizationAndTheAdministratorConnectionStay}
         </p>
         <label className="admin-course-reset-confirmation">
-          Enter course ID <strong>{course.id}</strong> to confirm
+          {uiText.adminDashboard.enterCourseID}
+          <strong>{course.id}</strong>
+          {uiText.adminDashboard.toConfirm}
           <input
             ref={inputRef}
             value={confirmation}
@@ -739,11 +761,13 @@ function AdminCourseResetDialog({
         )}
         <footer className="dialog-actions">
           <button className="button secondary" type="button" disabled={busy} onClick={onClose}>
-            Cancel
+            {uiText.adminDashboard.cancel}
           </button>
           <button className="button danger" type="button" disabled={!confirmed || busy} onClick={() => void submit()}>
             {busy ? <RefreshCw className="spin" size={16} /> : <Trash2 size={16} />}
-            {busy ? "Disabling quizzes and resetting…" : "Disable quizzes and reset course"}
+            {busy
+              ? uiText.adminDashboard.disablingQuizzesAndResetting
+              : uiText.adminDashboard.disableQuizzesAndResetCourse}
           </button>
         </footer>
       </section>
@@ -754,7 +778,7 @@ function AdminCourseResetDialog({
 function AdminDashboardSkeleton() {
   return (
     <main className="app-shell admin-shell dashboard-skeleton" aria-busy="true" aria-live="polite">
-      <span className="sr-only">Loading Safe Online Exam administration…</span>
+      <span className="sr-only">{uiText.adminDashboard.loadingSafeOnlineExamAdministration}</span>
       <header className="topbar">
         <div className="skeleton-heading">
           <span className="skeleton-block skeleton-icon" />
