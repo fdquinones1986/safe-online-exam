@@ -136,7 +136,9 @@ function configureDetectorSource(
   debugEnabled: boolean,
   diagnosticsEnabled: boolean
 ): string {
+  // esbuild can rewrite bracket notation to a property access during minification.
   return source
+    .replaceAll(".__APP_LOCALE__", `[${JSON.stringify(locale)}]`)
     .replaceAll('"__APP_LOCALE__"', JSON.stringify(locale))
     .replaceAll("'__APP_LOCALE__'", JSON.stringify(locale))
     .replaceAll('"__SEB_BASE_URL__"', JSON.stringify(baseUrl))

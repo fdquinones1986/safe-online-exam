@@ -1,8 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { interpolate, messages, resolveLocale } from "../../src/shared/i18n/index.js";
+import { interpolate, messages, resolveLocale, withEnglishFallback } from "../../src/shared/i18n/index.js";
+import { en } from "../../src/shared/i18n/en.js";
+import { esEC } from "../../src/shared/i18n/es-EC.js";
 import { renderAppShell, renderFallbackHtml } from "../../src/server/http/app-shell.js";
 import { StaticJsController } from "../../src/server/controllers/static-js.controller.js";
 import type { Request } from "express";
+
+describe("Ecuadorian Spanish", () => {
+  it("preserves every key and placeholder, including repetitions", () => {
+    const signature = (catalog: typeof en) =>
+      Object.fromEntries(
+        Object.entries(catalog).map(([section, entries]) => [
+          section,
+          Object.fromEntries(
+            Object.entries(entries).map(([key, value]) => [
+              key,
+              value.trim() ? (value.match(/\{\w+\}/gu) ?? []).sort() : null
+            ])
+          )
+        ])
+      );
+    expect(signature(esEC)).toEqual(signature(en));
+    expect(messages(resolveLocale("es-EC")).sebAuthorization.connectCanvas).toBe("Conectar con Canvas");
+  });
+
+  it("keeps translated siblings when a key is missing", () => {
+    const partial = withEnglishFallback({ componentsFeedback: { dismissGuidance: "Cerrar instrucciones" } });
+    expect(partial.componentsFeedback.dismissGuidance).toBe("Cerrar instrucciones");
+    expect(partial.componentsFeedback.dismissNotification).toBe("Dismiss notification");
+    expect(partial.detector).toEqual(en.detector);
+  });
+});
 
 describe("English presentation", () => {
   it("defaults to English and falls back for unsupported locales", () => {

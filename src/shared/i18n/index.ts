@@ -1,6 +1,17 @@
 import { en } from "./en.js";
 
-export const catalogs = { en };
+import { esEC } from "./es-EC.js";
+
+type Catalog = typeof en;
+type Translation = { [K in keyof Catalog]?: Partial<Catalog[K]> };
+
+export function withEnglishFallback(translation: Translation): Catalog {
+  return Object.fromEntries(
+    (Object.keys(en) as (keyof Catalog)[]).map((section) => [section, { ...en[section], ...translation[section] }])
+  ) as Catalog;
+}
+
+export const catalogs = { en, "es-EC": withEnglishFallback(esEC) };
 export type Locale = keyof typeof catalogs;
 export const defaultLocale: Locale = "en";
 
